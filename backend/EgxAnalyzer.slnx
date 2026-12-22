@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="EgxAnalyzer.Api/EgxAnalyzer.Api.csproj" />
+  <Project Path="EgxAnalyzer.Research/EgxAnalyzer.Research.csproj" />
+  <Project Path="EgxAnalyzer.Tests/EgxAnalyzer.Tests.csproj" />
+</Solution>

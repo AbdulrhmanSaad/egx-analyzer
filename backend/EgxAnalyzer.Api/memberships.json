@@ -1,0 +1,20 @@
+{
+  "asOf": "2026-11-12",
+  "source": "Investing.com (غير رسمي) — راجعها على موقع البورصة المصرية egx.com.eg (قسم مكونات المؤشرات)",
+  "note": "EGX30 بيتجاب مباشرة من TradingView ومش محتاج تعديل هنا. EGX100 = EGX30 + EGX70 (بيتحسب تلقائيًا). 'sharia' = أسهم مؤشر EGX33 الشرعي بس، يعني السهم اللي خارج القايمة مش بالضرورة غير متوافق. المؤشرات بتتراجع كل 6 شهور (فبراير وأغسطس) فعدّل الملف بعد كل مراجعة. التعديل بيتقرأ تلقائيًا من غير إعادة تشغيل.",
+  "egx70": [
+    "EGTS", "ELEC", "ELKA", "MPRC", "OCDI", "ASPI", "SVCE", "SWDY", "UEGC", "ASCM",
+    "COSG", "CSAG", "DAPH", "EHDR", "ELSH", "ENGC", "ETRS", "HDBK", "ISMA", "KABO",
+    "LCSW", "MASR", "MPCO", "NCCW", "ORWE", "POUL", "PRCL", "UNIP", "ZEOT", "ZMID",
+    "MBSC", "CIEB", "NIPH", "PHAR", "EGCH", "SCEM", "EXPA", "AIH", "AIFI", "AMER",
+    "AMIA", "ATQA", "DSCW", "GPIM", "IDRE", "MEPA", "MPCI", "OBRI", "OIH", "SDTI",
+    "ARCC", "IEEC", "ARAB", "SIPC", "MTIE", "ICFC", "MOED", "ATLC", "CNFN", "OFH",
+    "ISMQ", "GDWA", "PRDC", "MCRO", "TAQA", "ACTF", "VALU", "BONY", "AIDC", "GOUR"
+  ],
+  "sharia": [
+    "ACGC", "ETEL", "OCDI", "PHDC", "SKPC", "TMGH", "ETRS", "IFAP", "LCSW", "MASR",
+    "MPCO", "ORWE", "SAUD", "MCQE", "AMOC", "EGAS", "FAIT", "FAITA", "ATQA", "CIRA",
+    "EGAL", "JUFO", "ORHD", "ADIB", "ARCC", "ORAS", "EFID", "OLFI", "MTIE", "RACC",
+    "ICFC", "ISPH", "RMDA", "EFIH"
+  ]
+}
