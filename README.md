@@ -1,119 +1,125 @@
-# محلل البورصة المصرية (EGX Analyzer)
+# EGX Analyzer
 
-موقع شخصي بيعرض أسعار أسهم البورصة المصرية (متأخرة 15 دقيقة)، والدعوم والمقاومات والمؤشرات الفنية لكل سهم، وتحليل بالعربي بالـ AI.
+A personal website for the Egyptian Exchange (EGX). It shows stock prices (delayed 15 minutes), support and resistance levels and technical indicators for each stock, and AI-written analysis in Arabic. The interface is in Arabic (right-to-left).
 
-- `backend/` — ‎.NET 10 Web API + SQLite (بيجيب الأسعار والتاريخ والأخبار في الخلفية)
-- `frontend/` — Angular 21 (RTL)
+- `backend/`: .NET 10 Web API + SQLite (fetches prices, history and news in the background)
+- `frontend/`: Angular 21 (RTL)
 
-## التشغيل
+## Running it
 
 ```bash
-# 1) الـ API (المنفذ 5089)
+# 1) The API (port 5089)
 cd backend/EgxAnalyzer.Api
 dotnet run
 
-# 2) الواجهة (المنفذ 4200، بتعمل proxy لـ /api)
+# 2) The frontend (port 4200, proxies /api)
 cd frontend
 npm install
 npm start
 ```
 
-افتح http://localhost:4200. أول تشغيل بينزّل 5 سنين تاريخ لكل الأسهم في الخلفية (حوالي 5–10 دقايق)؛ الأسعار بتظهر فورًا، والدعوم والمقاومات والمؤشرات بتظهر لكل سهم أول ما تاريخه يوصل.
+Open http://localhost:4200. The first run downloads 5 years of history for every stock in the background (about 5–10 minutes). Prices appear right away; levels and indicators appear for each stock once its history arrives.
 
-## تحليل الـ AI
+## AI analysis
 
-محتاج مفتاح API. الإعدادات في `Ai:BaseUrl` و `Ai:Model` و `Ai:ApiKey`. المفتاح بيتحط في user-secrets (مش في الملفات):
+This needs an API key. The settings are `Ai:BaseUrl`, `Ai:Model` and `Ai:ApiKey`. Keep the key in user-secrets, not in the project files:
 
 ```bash
 cd backend/EgxAnalyzer.Api
 dotnet user-secrets init
-dotnet user-secrets set "Ai:ApiKey" "<المفتاح>"
+dotnet user-secrets set "Ai:ApiKey" "<your key>"
 ```
 
-**OpenAI** (الافتراضي): `Ai:BaseUrl = https://api.openai.com/v1`، `Ai:Model = gpt-4.1-mini`.
+**OpenAI** (default): `Ai:BaseUrl = https://api.openai.com/v1`, `Ai:Model = gpt-4.1-mini`.
 
-**Gemini** (نقطة متوافقة مع OpenAI):
+**Gemini** (OpenAI-compatible endpoint):
 
 ```bash
 dotnet user-secrets set "Ai:BaseUrl" "https://generativelanguage.googleapis.com/v1beta/openai/"
 dotnet user-secrets set "Ai:Model" "gemini-2.5-flash"
 ```
 
-التحليل بيتولد بالضغط على زرار "توليد تحليل" في صفحة السهم، وبيتخزن لباقي اليوم.
+The analysis is generated when you press the "توليد تحليل" (Generate analysis) button on a stock's page, and is saved for the rest of the day.
 
-## معلومات الجلسة والخريطة الحرارية
+## Session info and heatmap
 
-- **بانل الجلسة** (أعلى الصفحة الرئيسية): حالة الجلسة (قبل الافتتاح / مفتوحة / مقفولة / إجازة)، عدّاد تنازلي للافتتاح أو الإغلاق، مواعيد الجلسة (10:00–14:30 بتوقيت القاهرة، الأحد–الخميس)، مؤشرات EGX30 وEGX70 وEGX100، اتساع السوق (صاعد/ثابت/هابط)، وإجمالي قيمة وحجم التداول.
-- **الخريطة الحرارية** (`/heatmap`): كل مربع سهم، المساحة حسب القيمة السوقية أو قيمة التداول، واللون حسب نسبة التغير (±5%)، مجمّعة بالقطاع. بتتحدث كل دقيقة.
-- حالة "إجازة رسمية" بتتحدد بالاستنتاج: لو الجلسة المفروض شغالة (بعد 10:30) وآخر يوم تداول في البيانات أقدم من النهارده. مفيش تقويم إجازات رسمي في التطبيق.
+- **Session panel** (top of the home page): session status (pre-open / open / closed / holiday), a countdown to the open or close, session hours (10:00–14:30 Cairo time, Sunday–Thursday), the EGX30, EGX70 and EGX100 indices, market breadth (up / flat / down), and total traded value and volume.
+- **Heatmap** (`/heatmap`): one tile per stock, sized by market cap or traded value and colored by percentage change (±5%), grouped by sector. It refreshes every minute.
+- The "official holiday" status is inferred: the session should be open (after 10:30) but the last trading day in the data is before today. The app has no official holiday calendar.
 
-## فلتر المؤشرات والمتوافق مع الشريعة
+## Index and Sharia filters
 
-في القائمة والخريطة الحرارية: أزرار **EGX30 / EGX70 / EGX100** (بتفلتر بعضوية المؤشر) وزرار **☪ متوافق مع الشريعة (EGX33)**، وتقدر تجمع بينهم (مثلًا EGX70 + شرعي).
+The stock list and the heatmap have **EGX30 / EGX70 / EGX100** buttons (filter by index membership) and a **☪ Sharia-compliant (EGX33)** button. You can combine them, for example EGX70 + Sharia.
 
-- **EGX30**: بيتجاب أوتوماتيك من TradingView.
-- **EGX70 والشريعة**: من الملف `backend/EgxAnalyzer.Api/memberships.json`، ومصدره Investing.com (**غير رسمي**). EGX100 = EGX30 + EGX70 بيتحسب تلقائيًا.
-- "متوافق مع الشريعة" معناها **ضمن مؤشر EGX33 الشرعي** بس. السهم اللي مش في القايمة مش بالضرورة غير متوافق، وأي بنك تقليدي طبعًا بيطلع خارجها. راجع القايمة الرسمية على موقع البورصة (egx.com.eg ← مكونات المؤشرات) قبل أي قرار.
-- المؤشرات بتتراجع كل 6 شهور (فبراير وأغسطس). عدّل الملف بعد كل مراجعة، وبيتقرأ تلقائيًا من غير إعادة تشغيل. (`asOf` في الملف بيظهر في تلميح الفلتر.)
+- **EGX30** is fetched automatically from TradingView.
+- **EGX70 and Sharia** come from `backend/EgxAnalyzer.Api/memberships.json`, sourced from Investing.com (**unofficial**). EGX100 = EGX30 + EGX70 and is calculated automatically.
+- "Sharia-compliant" only means **the stock is in the EGX33 Sharia index**. A stock that isn't on the list is not necessarily non-compliant, and conventional banks are naturally excluded. Check the official list on the exchange's website (egx.com.eg → index constituents) before any decision.
+- The indices are reviewed every 6 months (February and August). Update the file after each review; it is reloaded automatically without a restart. (`asOf` in the file appears in the filter's tooltip.)
 
-## حاسبة الميزانية
+## Budget calculator
 
-في كل ترشيح (صفحة "ترشيحات اليوم") وفي صفحة أي سهم: اختار ميزانيتك (500 لـ 50 ألف أو اكتب رقم) فتعرض عدد الأسهم والتكلفة والمتبقي والربح عند الهدفين والخسارة عند وقف الخسارة. فيه خانة **عمولة %** (الافتراضي 0؛ اكتب عمولة شركتك للشراء والبيع). الأرقام تقديرية: من غير ضرائب أو انزلاق سعري. الميزانية والعمولة بتتحفظ في المتصفح.
+Available on every pick (the daily picks page) and on every stock page. Choose a budget (500 to 50,000 EGP, or type an amount) to see the number of shares, the cost, the cash left over, the profit at both targets and the loss at the stop. There is a **commission %** field (default 0; enter your broker's buy and sell commission). The figures are estimates and exclude taxes and slippage. Budget and commission are saved in the browser.
 
-## فلتر الـ 8 خطوات (`/screener`)
+## 8-step screener (`/screener`)
 
-كل أسهم الجنيه بتعدّي على 8 خطوات بالترتيب، وتقدر تشيل أو ترجّع أي خطوة من الصفحة. API: `GET /api/screener`.
+Every EGP stock goes through 8 steps in order. You can switch any step off or on from the page. API: `GET /api/screener`.
 
-1. السعر فوق متوسط 200 يوم · 2. فوق متوسط 100 · 3. فوق متوسط 50 · 4. في حدود ±3% من متوسط 20
-5. متوسط تداول 2 مليون جنيه/يوم (30 جلسة) · 6. ربح السنة المالية لحد دلوقتي أعلى من نفس الفترة السنة اللي فاتت، والقوايم مش متأخرة
-7. صافي صفقات الكبار في آخر 14 يوم شراء · 8. مفيش إنذار/غرامة/قضية/زيادة رأس مال/اندماج في آخر 30 يوم
+1. Price above the 200-day average
+2. Price above the 100-day average
+3. Price above the 50-day average
+4. Price within ±3% of the 20-day average
+5. Average traded value of at least 2 million EGP a day (30 sessions)
+6. Profit for the fiscal year to date is higher than in the same period last year, and the statements are not late
+7. Large trades over the last 14 days are net buying
+8. No warning, fine, lawsuit, capital increase or merger in the last 30 days
 
-- **❔ مش نجاح:** أي خطوة بياناتها ناقصة بتظهر "محتاجة مراجعة" والسهم مبيتحسبش عدّى.
-- **المصادر (غير رسمية):** TradingView للخطوات 1–6، و raylcharts.com لصفقات الكبار والإفصاحات (ونتايج الشركات لو TradingView متأخر). كشف الكبار متاح كجداول من 14 ديسمبر 2026 بس (قبل كده صور)، والصفحة بتعرض عدد الجلسات المتاحة.
-- الإفصاحات بتتفحص بكلمات مفتاحية وممكن يفوتها خبر؛ راجع موقع البورصة قبل أي قرار. الفلتر ده ما اتعملوش اختبار تاريخي.
+- **❔ is not a pass:** a step with missing data is shown as "needs review", and the stock is not counted as passing.
+- **Sources (unofficial):** TradingView for steps 1–6, and raylcharts.com for large trades and disclosures (and for company results when TradingView is behind). Large trades are available as tables only from 14 December 2026 (images before that); the page shows how many sessions are covered.
+- Disclosures are scanned by keyword, so news can be missed. Check the exchange's website before any decision. This screener has not been backtested.
 
-## سجل نتائج الترشيحات (`/track-record`)
+## Pick results (`/track-record`)
 
-- **الترشيحات الفعلية:** كل ترشيح بيتحفظ، وبيتتابع لحد 5/10/20 جلسة: وصل الهدف الأول قبل الوقف (نجاح)، ولا ضرب الوقف أول (خسارة، ولو اليوم فيه الاتنين بنفترض الوقف الأول)، ولا انتهت المدة. بيتملّي مع الوقت لأن الترشيحات بتتولد كل يوم 8 مساءً.
-- **اختبار تاريخي (محاكاة):** بيعيد تشغيل نفس قواعد الترشيح على آخر سنة (يوم كل أسبوع) باستخدام بيانات لحد اليوم ده بس، وبيقارن بمتوسط كل الأسهم المفحوصة. بياخد حوالي 10 ثواني (وبيتخزن ساعة). API: `GET /api/recommendations/backtest?horizon=10`.
-- **قيود الاختبار التاريخي:** بدون بيانات مالية تاريخية، والأسهم المفحوصة هي المدرجة حاليًا فقط (تحيّز البقاء)، ومفيش عمولات ولا انزلاق. والأداء السابق مش ضمان للمستقبل.
+- **Actual picks:** every pick is saved and followed for up to 5, 10 or 20 sessions. It either reaches the first target before the stop (win), hits the stop first (loss; if both happen on the same day, the stop is assumed to come first), or runs out of time. This fills up over time, because picks are generated every trading day at 8 PM.
+- **Backtest (simulation):** replays the same pick rules over the last year (one day per week), using only the data available up to each day, and compares them with the average of all scanned stocks. It takes about 10 seconds and is cached for an hour. API: `GET /api/recommendations/backtest?horizon=10`.
+- **Backtest limits:** it uses no historical fundamentals, covers only currently listed stocks (survivorship bias), and ignores commissions and slippage. Past performance does not guarantee future results.
 
-## تنضيف البيانات: انقسامات الأسهم
+## Data cleaning: stock splits
 
-البيانات الخام فيها قفزات مستحيلة (أكتر من حد البورصة اليومي ±10%): انقسامات وأسهم مجانية، وتعديلات Yahoo بأثر رجعي، واختلاف وحدة السعر بين المصدرين. `Analysis/CandleAdjuster.cs` بيكتشفها ويعدّل التاريخ القديم بأثر رجعي (في الذاكرة فقط، الداتابيز زي ما هي)، وبيتطبق على الشارت والدعوم والمقاومات والمؤشرات والترشيحات والاختبار التاريخي. وفيه فلتر جودة: سهم تاريخه شموع ثابتة بحجم صفر (زي ORAS في Yahoo) مبيتقيّمش.
+The raw data contains impossible jumps (beyond the exchange's ±10% daily limit), caused by splits and bonus shares, Yahoo's retroactive adjustments, and different price units between the two sources. `Analysis/CandleAdjuster.cs` detects them and adjusts older history retroactively (in memory only; the database is unchanged). This applies to the chart, levels, indicators, picks and backtest. There is also a quality filter: a stock whose history is flat candles with zero volume (such as ORAS on Yahoo) is not scored.
 
-## نتيجة البحث في جودة الترشيحات
+## Findings on pick quality
 
-أداة `backend/EgxAnalyzer.Research` بتقيس مين من عوامل الترشيح بيتنبأ بعائد 10 جلسات (على ~4 سنين، ~95 يوم، ~140 سهم في اليوم)، بتقسيم المدة لتدريب (60%) واختبار منفصل (40%):
+The `backend/EgxAnalyzer.Research` tool measures which pick factors predict 10-session returns (over ~4 years, ~95 days, ~140 stocks a day), with separate training (60%) and test (40%) periods:
 
-- الدرجة الحالية للترشيح **ضعيفة وعكسية شوية**: IC = -0.04 (t ≈ -3)، ثابتة في التدريب والاختبار. أقوى عوامل: التقلب العالي (ATR) والزخم لـ 3 شهور والبعد عن المتوسط 200، وكلهم بيتبعهم عائد **أقل**. الاختراق والـ MACD والـ RSI والعائد/المخاطرة: مفيهمش دلالة.
-- كل طرق الترتيب البديلة اللي جربتها (تقلب منخفض، مركّب، عكس الدرجة...) **فشلت في فترة الاختبار**: أي حاجة بتبان كويسة في التدريب بترجع للصفر أو أسوأ (مثلًا "أقل تقلب": +0.64% تدريب، -1.10% اختبار).
-- النتيجة: ما غيّرتش القواعد، لأن مفيش بديل اتحقق. الترشيحات أداؤها قريب من متوسط السوق (ونسبة الأسهم اللي بتطلع +8% في 10 جلسات ≈ 19% في السوق كله وفي الترشيحات)، فاعتبرها قايمة بحث مش توقع.
-- لإعادة التشغيل: `dotnet run --project backend/EgxAnalyzer.Research -- <مسار egx.db> report.txt 1000 10`.
+- The current pick score is **weak and slightly inverse**: IC = -0.04 (t ≈ -3), consistent across training and test. The strongest factors are high volatility (ATR), 3-month momentum and distance from the 200-day average, and all three are followed by **lower** returns. Breakout, MACD, RSI and reward/risk show no significance.
+- Every alternative ranking I tried (low volatility, composite, inverted score...) **failed in the test period**: whatever looked good in training fell to zero or worse (for example "lowest volatility": +0.64% in training, -1.10% in test).
+- Conclusion: I left the rules unchanged, because no alternative held up. The picks perform close to the market average (about 19% of stocks gain +8% within 10 sessions, both in the whole market and among the picks), so treat them as a research list, not a forecast.
+- To run it again: `dotnet run --project backend/EgxAnalyzer.Research -- <path to egx.db> report.txt 1000 10`.
 
-## ترشيحات اليوم (8 مساءً)
+## Daily picks (8 PM)
 
-الـ API بيولّد كل يوم تداول الساعة **8 مساءً بتوقيت القاهرة** أفضل 5 أسهم من ناحية الوضع الفني الصعودي، وتظهر في صفحة "ترشيحات اليوم". لو الـ API كان مقفول الساعة 8 وفتحته بعدها، بيولّدها أول ما يشتغل. فيه كمان زرار "توليد الآن".
+Every trading day at **8 PM Cairo time**, the API generates the 5 stocks with the best bullish technical setups and shows them on the daily picks page. If the API was off at 8 PM and you start it later, it generates them on startup. There is also a "توليد الآن" (Generate now) button.
 
-التقييم بقواعد ثابتة (من 100): اتجاه (متوسطات) + زخم (RSI/MACD) + اختراق وحجم + قوة نسبية مقابل السوق + عائد/مخاطرة + أساسيات. كل ترشيح معاه هدفين ووقف خسارة من الدعوم والمقاومات، وشرح بالعربي من الـ AI (لو المفتاح مضبوط).
+Scoring uses fixed rules (out of 100): trend (moving averages) + momentum (RSI/MACD) + breakout and volume + relative strength against the market + reward/risk + fundamentals. Each pick comes with two targets and a stop loss based on support and resistance, and an AI explanation in Arabic (if a key is configured).
 
-الأسهم قليلة السيولة (أقل من مليون جنيه تداول/يوم) والأسهم اللي تاريخها أقل من 200 جلسة بتتستبعد. ده ترتيب لأفضل الأوضاع الفنية مش تنبؤ مضمون، وممكن يطلع صفر ترشيحات في السوق الضعيف.
+Illiquid stocks (under 1 million EGP traded a day) and stocks with fewer than 200 sessions of history are excluded. This ranks the best technical setups; it is not a guaranteed prediction, and in a weak market there may be no picks at all.
 
-## مصادر البيانات (غير رسمية)
+## Data sources (unofficial)
 
-| البيانات | المصدر |
+| Data | Source |
 |---|---|
-| الأسعار المتأخرة + المؤشرات المالية | TradingView scanner (`/egypt/scan`) |
-| التاريخ اليومي | Yahoo Finance chart API (رمز السهم + `.CA`) |
-| الأخبار | Google News RSS |
+| Delayed prices + fundamentals | TradingView scanner (`/egypt/scan`) |
+| Daily history | Yahoo Finance chart API (symbol + `.CA`) |
+| News | Google News RSS |
+| Large trades, disclosures, company results | raylcharts.com |
 
-المصادر دي مناسبة للاستخدام الشخصي بس وممكن تتغير أو تتوقف. كل مصدر ورا interface في `Providers/` وسهل يتبدل.
+These sources are suitable for personal use only and may change or stop working. Each one sits behind an interface in `Providers/`, so it is easy to replace.
 
-## الاختبارات
+## Tests
 
 ```bash
 cd backend
 dotnet test
 ```
 
-> ⚠️ التحليل آلي للمعلومات فقط وليس توصية بالبيع أو الشراء.
+> ⚠️ The analysis is automated and for information only. It is not a recommendation to buy or sell.
