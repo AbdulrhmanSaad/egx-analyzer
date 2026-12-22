@@ -49,8 +49,8 @@ public class HistorySyncJob(IServiceScopeFactory scopes, ILogger<HistorySyncJob>
                 var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
                 var count = await db.Candles.CountAsync(c => c.Symbol == symbol, ct);
-                var last = count == 0 ? (DateOnly?)null
-                    : await db.Candles.Where(c => c.Symbol == symbol).MaxAsync(c => (DateOnly?)c.Date, ct);
+                // شمعة النهارده بتتسجل مع الأسعار قبل المزامنة، فلو حسبناها الفجوة اللي قبلها (التطبيق كان مقفول) مش هتبان
+                var last = await db.Candles.Where(c => c.Symbol == symbol && c.Date < today).MaxAsync(c => (DateOnly?)c.Date, ct);
 
                 string? range = null;
                 if (count < 60) range = "5y";
