@@ -1,0 +1,23 @@
+# .NET
+bin/
+obj/
+.vs/
+*.user
+TestResults/
+
+# Local database (rebuilt by the API on first run)
+*.db
+*.db-shm
+*.db-wal
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+
+# Machine-specific Claude settings
+.claude/settings.local.json
+
+.env
+.DS_Store
+Thumbs.db
