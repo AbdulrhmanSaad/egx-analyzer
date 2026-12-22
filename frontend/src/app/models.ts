@@ -235,6 +235,31 @@ export interface BacktestResult {
   elapsedSeconds: number;
 }
 
+export type StepStatus = 'Pass' | 'Fail' | 'Unknown';
+
+export interface StepResult { status: StepStatus; detail: string; }
+
+export interface ScreenerRow {
+  symbol: string;
+  name: string;
+  nameAr: string | null;
+  sector: string | null;
+  sharia: boolean;
+  price: number;
+  /** بنفس ترتيب الخطوات الـ 8. */
+  steps: StepResult[];
+  plan: { confirmLevel: number | null; sma50: number | null; lastLow: number | null };
+}
+
+export interface ScreenerReport {
+  generatedAt: string;
+  bigTradeSessions: number;
+  bigTradesFrom: string | null;
+  bigTradesTo: string | null;
+  unavailableSources: string[];
+  stocks: ScreenerRow[];
+}
+
 export interface AnalysisDto {
   symbol: string;
   date: string;

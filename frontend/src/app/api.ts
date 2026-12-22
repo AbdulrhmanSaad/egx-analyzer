@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
   AnalysisDto, BacktestResult, CandleDto, Indicators, LevelsResult, MarketSummary, MembershipInfo, NewsItem,
-  RecommendationBatch, StockDetails, StockListItem, TradePlan, TrackRecord
+  RecommendationBatch, ScreenerReport, StockDetails, StockListItem, TradePlan, TrackRecord
 } from './models';
 
 @Injectable({ providedIn: 'root' })
@@ -36,6 +36,7 @@ export class Api {
   backtest(horizon: number, refresh = false) {
     return this.http.get<BacktestResult>('/api/recommendations/backtest', { params: { horizon, refresh } });
   }
+  screener() { return this.http.get<ScreenerReport>('/api/screener'); }
   memberships() { return this.http.get<MembershipInfo>('/api/memberships'); }
   recommendations() { return this.http.get<RecommendationBatch | null>('/api/recommendations'); }
   refreshRecommendations() { return this.http.post<RecommendationBatch>('/api/recommendations/refresh', {}); }
