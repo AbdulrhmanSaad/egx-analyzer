@@ -1,0 +1,26 @@
+services:
+  app:
+    image: ${APP_IMAGE:-ghcr.io/abdulrhmansaad/egx-analyzer:latest}
+    restart: unless-stopped
+    volumes: [data:/app/data]
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["${HTTP_PORT:-80}:80", "${HTTPS_PORT:-443}:443"]
+    environment:
+      # From .env, e.g. 203-0-113-7.sslip.io or your own domain. HTTPS is set up automatically.
+      SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS in .env}
+    volumes: [caddy:/data]
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
+configs:
+  caddyfile:
+    content: |
+      {$$SITE_ADDRESS} {
+        encode zstd gzip
+        reverse_proxy app:8080
+      }
+volumes:
+  data:
+  caddy:
