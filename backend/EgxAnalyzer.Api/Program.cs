@@ -25,6 +25,8 @@ builder.Services.AddHttpClient<IQuoteProvider, TradingViewScanner>(ConfigureClie
 builder.Services.AddHttpClient<IHistoryProvider, YahooChartProvider>(ConfigureClient);
 builder.Services.AddHttpClient<INewsProvider, GoogleNewsProvider>(ConfigureClient);
 builder.Services.AddHttpClient<IIndexProvider, TradingViewIndices>(ConfigureClient);
+builder.Services.AddHttpClient<IScreenerMarketProvider, TradingViewScreener>(ConfigureClient);
+builder.Services.AddHttpClient<IMarketReportsProvider, RaylReportsProvider>(ConfigureClient);
 builder.Services.AddMemoryCache();
 
 builder.Services.AddSingleton(sp => new MembershipStore(
@@ -33,6 +35,7 @@ builder.Services.AddSingleton(sp => new MembershipStore(
 builder.Services.AddScoped<MarketSyncService>();
 builder.Services.AddScoped<StockAnalysisService>();
 builder.Services.AddScoped<RecommendationService>();
+builder.Services.AddScoped<ScreenerService>();
 builder.Services.AddSingleton<IAiAnalyst, OpenAiCompatibleAnalyst>();
 
 builder.Services.AddHostedService<QuoteRefreshJob>();
@@ -71,6 +74,7 @@ using (var scope = app.Services.CreateScope())
 
 app.MapStockEndpoints();
 app.MapRecommendationEndpoints();
+app.MapScreenerEndpoints();
 app.MapGet("/", () => "EGX Analyzer API");
 
 app.Run();
