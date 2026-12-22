@@ -72,10 +72,22 @@ using (var scope = app.Services.CreateScope())
     db.Database.ExecuteSqlRaw("""CREATE INDEX IF NOT EXISTS "IX_Recommendations_Date_Rank" ON "Recommendations" ("Date", "Rank")""");
 }
 
+if (app.Configuration.GetValue<bool>("PublicMode")) app.UsePublicMode();
+app.UseDefaultFiles();
+app.UseStaticFiles();
+app.UseRouting();
+
 app.MapStockEndpoints();
 app.MapRecommendationEndpoints();
 app.MapScreenerEndpoints();
-app.MapGet("/", () => "EGX Analyzer API");
+
+// في النشر الواجهة المبنية بتبقى جوه wwwroot ونفس السيرفر بيقدمها؛ في التطوير ng serve هو اللي بيقدمها
+if (File.Exists(Path.Combine(app.Environment.WebRootPath ?? "", "index.html")))
+{
+    app.MapFallback("/api/{**path}", () => Results.NotFound());
+    app.MapFallbackToFile("index.html");
+}
+else app.MapGet("/", () => "EGX Analyzer API");
 
 app.Run();
 
