@@ -4,6 +4,8 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Server GC reserves memory per CPU core, which breaks small hosting plans (256 MB) -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
     <UserSecretsId>379e5c46-e2a1-4ab5-b4d8-e9a24461b2aa</UserSecretsId>
   </PropertyGroup>
 

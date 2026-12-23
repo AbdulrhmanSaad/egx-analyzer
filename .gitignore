@@ -21,3 +21,8 @@ dist/
 .env
 .DS_Store
 Thumbs.db
+
+# Upload folder for hosting
+/publish/
+/publish-fix/
+/publish.zip
