@@ -7,5 +7,6 @@ export const routes: Routes = [
   { path: 'track-record', loadComponent: () => import('./track-record').then(m => m.TrackRecordPage), title: 'سجل نتائج الترشيحات' },
   { path: 'picks', loadComponent: () => import('./picks').then(m => m.Picks), title: 'ترشيحات اليوم' },
   { path: 'stock/:symbol', loadComponent: () => import('./stock-detail').then(m => m.StockDetail) },
+  { path: 'owner', loadComponent: () => import('./owner-page').then(m => m.OwnerPage), title: 'دخول صاحب الموقع' },
   { path: '**', redirectTo: '' }
 ];

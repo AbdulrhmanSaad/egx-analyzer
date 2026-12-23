@@ -41,7 +41,7 @@ const OUTCOME: Record<OutcomeKind, { label: string; cls: string }> = {
     @if (tab() === 'live') {
       @if (live(); as t) {
         @if (t.stats.picks === 0) {
-          <div class="card muted">لسه مفيش ترشيحات محفوظة. الترشيحات بتتحفظ كل يوم الساعة 8 مساءً (أو بزرار "توليد الآن")، وبعد كام جلسة هتبدأ تظهر نتايجها هنا.</div>
+          <div class="card muted">لسه مفيش ترشيحات محفوظة. الترشيحات بتتحفظ كل يوم الساعة 8 مساءً، وبعد كام جلسة هتبدأ تظهر نتايجها هنا.</div>
         } @else {
           <ng-container *ngTemplateOutlet="statsTpl; context: { $implicit: t.stats }" />
           @if (t.stats.closed < 30) {

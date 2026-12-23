@@ -6,6 +6,7 @@ import { Api } from './api';
 import { BudgetCalculator } from './budget-calculator';
 import { displayName } from './labels';
 import { RecommendationBatch } from './models';
+import { Owner } from './owner';
 
 @Component({
   selector: 'app-picks',
@@ -27,7 +28,9 @@ import { RecommendationBatch } from './models';
       </div>
       <div class="top-actions">
         <a routerLink="/track-record" class="btn-link">📊 سجل النتائج</a>
-        <button (click)="generate()" [disabled]="busy()">{{ busy() ? 'جاري الفحص...' : 'توليد الآن' }}</button>
+        @if (owner.canGenerate()) {
+          <button (click)="generate()" [disabled]="busy()">{{ busy() ? 'جاري الفحص...' : 'توليد الآن' }}</button>
+        }
       </div>
     </div>
 
@@ -80,7 +83,7 @@ import { RecommendationBatch } from './models';
 
       <p class="disc">⚠️ {{ b.disclaimer }}</p>
     } @else if (!busy() && !error()) {
-      <div class="card muted">لسه مفيش ترشيحات. هتتولد تلقائيًا الساعة 8 مساءً، أو اضغط "توليد الآن".</div>
+      <div class="card muted">لسه مفيش ترشيحات. هتتولد تلقائيًا الساعة 8 مساءً{{ owner.canGenerate() ? '، أو اضغط "توليد الآن"' : '' }}.</div>
     }
   `,
   styles: `
@@ -115,6 +118,7 @@ import { RecommendationBatch } from './models';
 })
 export class Picks {
   private api = inject(Api);
+  protected owner = inject(Owner);
 
   protected readonly nameOf = displayName;
   protected batch = signal<RecommendationBatch | null>(null);

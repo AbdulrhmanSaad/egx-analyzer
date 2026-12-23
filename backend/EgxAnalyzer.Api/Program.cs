@@ -80,6 +80,7 @@ app.UseRouting();
 app.MapStockEndpoints();
 app.MapRecommendationEndpoints();
 app.MapScreenerEndpoints();
+app.MapAccessEndpoint();
 
 // في النشر الواجهة المبنية بتبقى جوه wwwroot ونفس السيرفر بيقدمها؛ في التطوير ng serve هو اللي بيقدمها
 if (File.Exists(Path.Combine(app.Environment.WebRootPath ?? "", "index.html")))

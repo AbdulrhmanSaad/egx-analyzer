@@ -10,6 +10,7 @@ import { BudgetCalculator } from './budget-calculator';
 import {
   AnalysisDto, CandleDto, Indicators, Level, LevelsResult, NewsItem, PivotSet, StockDetails, TradePlan
 } from './models';
+import { Owner } from './owner';
 import { PriceChart } from './price-chart';
 import { Timeframe, toMonthly } from './timeframes';
 import { Watchlist } from './watchlist';
@@ -117,9 +118,11 @@ const STRENGTH: Record<string, string> = { Weak: 'ضعيف', Medium: 'متوسط
       <section class="card ai">
         <div class="ai-head">
           <h3>🤖 تحليل الذكاء الاصطناعي</h3>
-          <button (click)="generate()" [disabled]="aiBusy()">
-            {{ aiBusy() ? 'جاري التحليل...' : (analysis() ? 'تحديث التحليل' : 'توليد تحليل') }}
-          </button>
+          @if (owner.canGenerate()) {
+            <button (click)="generate()" [disabled]="aiBusy()">
+              {{ aiBusy() ? 'جاري التحليل...' : (analysis() ? 'تحديث التحليل' : 'توليد تحليل') }}
+            </button>
+          }
         </div>
 
         @if (aiError()) { <div class="errbox">{{ aiError() }}</div> }
@@ -151,7 +154,7 @@ const STRENGTH: Record<string, string> = { Weak: 'ضعيف', Medium: 'متوسط
           }
           <p class="disc">⚠️ {{ a.disclaimer }}</p>
         } @else if (!aiBusy() && !aiError()) {
-          <p class="muted">لسه مفيش تحليل لليوم. اضغط "توليد تحليل" (بيستخدم مفتاح الـ AI بتاعك وبيتخزن لباقي اليوم).</p>
+          <p class="muted">لسه مفيش تحليل لليوم.{{ owner.canGenerate() ? ' اضغط "توليد تحليل" (بيستخدم مفتاح الـ AI بتاعك وبيتخزن لباقي اليوم).' : '' }}</p>
         }
       </section>
 
@@ -289,6 +292,7 @@ export class StockDetail {
 
   private api = inject(Api);
   protected watch = inject(Watchlist);
+  protected owner = inject(Owner);
 
   protected stock = signal<StockDetails | null>(null);
   protected notFound = signal(false);
