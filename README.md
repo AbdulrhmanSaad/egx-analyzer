@@ -2,6 +2,8 @@
 
 A personal website for the Egyptian Exchange (EGX). It shows stock prices (delayed 15 minutes), support and resistance levels and technical indicators for each stock, and AI-written analysis in Arabic. The interface is in Arabic (right-to-left).
 
+**Live site:** http://egxanalyzer.doasp.net (free hosting, so it may be asleep or slow on the first visit)
+
 - `backend/`: .NET 10 Web API + SQLite (fetches prices, history and news in the background)
 - `frontend/`: Angular 21 (RTL)
 
@@ -40,6 +42,15 @@ dotnet user-secrets set "Ai:Model" "gemini-2.5-flash"
 ```
 
 The analysis is generated when you press the "توليد تحليل" (Generate analysis) button on a stock's page, and is saved for the rest of the day.
+
+### On a public site (`PublicMode=true`)
+
+Visitors only see saved results. The generate buttons appear for the owner alone:
+
+1. On the server, set the environment variables `OwnerKey` (a random secret of at least 16 characters) and `Ai__ApiKey`.
+2. Open `/owner` on the site once per browser and enter the `OwnerKey`.
+
+The key is sent with each request, so turn on HTTPS before relying on it.
 
 ## Session info and heatmap
 
@@ -98,7 +109,7 @@ The `backend/EgxAnalyzer.Research` tool measures which pick factors predict 10-s
 
 ## Daily picks (8 PM)
 
-Every trading day at **8 PM Cairo time**, the API generates the 5 stocks with the best bullish technical setups and shows them on the daily picks page. If the API was off at 8 PM and you start it later, it generates them on startup. There is also a "توليد الآن" (Generate now) button.
+Every trading day at **8 PM Cairo time**, the API generates the 5 stocks with the best bullish technical setups and shows them on the daily picks page. If the API was off at 8 PM and you start it later, it generates them on startup. There is also a "توليد الآن" (Generate now) button; on a public site only the owner sees it.
 
 Scoring uses fixed rules (out of 100): trend (moving averages) + momentum (RSI/MACD) + breakout and volume + relative strength against the market + reward/risk + fundamentals. Each pick comes with two targets and a stop loss based on support and resistance, and an AI explanation in Arabic (if a key is configured).
 
@@ -114,6 +125,45 @@ Illiquid stocks (under 1 million EGP traded a day) and stocks with fewer than 20
 | Large trades, disclosures, company results | raylcharts.com |
 
 These sources are suitable for personal use only and may change or stop working. Each one sits behind an interface in `Providers/`, so it is easy to replace.
+
+## Hosting
+
+In production one process serves both the API and the built frontend from `wwwroot`. Set `PublicMode=true` on any site other people can open: it blocks every request that generates or changes data, except the owner's (see [On a public site](#on-a-public-site-publicmodetrue)). The database is created in the `data` folder next to the app, so keep that folder when you update.
+
+### Windows / IIS (used by the live site, on MonsterASP.NET)
+
+```bash
+cd frontend && npm ci && npx ng build && cd ..
+dotnet publish backend/EgxAnalyzer.Api -c Release -r win-x86 --self-contained false -o publish
+mkdir -p publish/wwwroot && cp -r frontend/dist/frontend/browser/. publish/wwwroot/
+```
+
+Add `publish/appsettings.Production.json`:
+
+```json
+{
+  "PublicMode": true,
+  "Ai": {
+    "BaseUrl": "https://generativelanguage.googleapis.com/v1beta/openai/",
+    "Model": "gemini-3.1-flash-lite"
+  }
+}
+```
+
+Stop the site, upload the contents of `publish`, then start it again. Set the secrets (`OwnerKey`, `Ai__ApiKey`) as environment variables on the server, never in a file here.
+
+- **Use `win-x86`.** The free plan runs a 32-bit application pool, and a 64-bit build fails there with error 500.30.
+- **The 8 PM picks need the app to be awake.** The free plan can put it to sleep when nobody visits. If it wakes up later the same evening, it generates them then.
+- The free plan has 256 MB of memory, and HTTPS has to be requested from support.
+
+### Docker
+
+Every push to `main` runs the tests and publishes `ghcr.io/abdulrhmansaad/egx-analyzer:latest`. On a server with Docker, `deploy/compose.yml` runs it behind Caddy, which handles HTTPS. Put `SITE_ADDRESS=<your domain>` in `deploy/.env`, then:
+
+```bash
+cd deploy
+docker compose up -d
+```
 
 ## Tests
 
